@@ -57,7 +57,7 @@ flowchart LR
 ### 发现 1：CRIU 失效并非偶发，跨 Agent 任务类别呈现极端分化
 
 1. **动态实测（67 条有效轨迹，45 个独立任务）**：
-   - 共 **13 / 67 条轨迹（19.4%，近 1/5）** 触发 `failed:full`（累计 66 次），其中 **9 条（13.4%）** 为 Ghost File 超限（占全部失败的 **92.4%**），其余为 `--file-locks`、`/proc` 竞态与框架校验异常。
+   - 共 **13 / 67 条轨迹（19.4%，近 1/5）** 触发 `failed:full`（累计 66 次），其中 **8 条（11.9%）** 为 Ghost File 超限（引发 61/66 = **92.4%** 的失败次数），其余 5 条为 `--file-locks`（2 条）、`/proc` 竞态（1 条）与框架校验异常（2 条）。
    - 按 `task.yaml` 官方 `category` 分组，呈现显著两极分化：
 
 | 官方任务类别 | 轨迹数 | Full 评估次数 | `failed:full` 次数 | Ghost File 触发率 | 最终失败 |
@@ -110,7 +110,7 @@ flowchart LR
 
 | 不可 Dump / 失效维度 | 底层机理 | 真实 Agent 出现频率 | 科研价值判断 |
 |---|---|---|---|
-| **Ghost File 超限 / 膨胀** | 1:1 拷贝 unlinked inode | 高频（13.4% 实测；43.2% 潜在高危） | 不宜单独立项，但为最佳 **Motivating Case** |
+| **Ghost File 超限 / 膨胀** | 1:1 拷贝 unlinked inode | 高频（11.9% 实测；43.2% 潜在高危） | 不宜单独立项，但为最佳 **Motivating Case** |
 | **GPU / CUDA 上下文** | CRIU 仅感知 CPU/POSIX，无 VRAM 与驱动状态 | ML/AI Agent 极高频（全量 TB 已有 14 个） | ⭐ 高（`CRIUgpu` / `cuda-checkpoint` 热点） |
 | **活跃外部 TCP/TLS 连接** | 绑定对端序列号与加密会话，恢复后对端已断/副作用重复 | 联网/API/DB/多 Agent 极高频 | ⭐ 极高（单机 C/R 的根本外边界） |
 | **无状态壳进程 + 非阻塞终端** | CRIU 无进程语义；异步后台命令跨 Turn 失步 | 交互式 `tmux` Agent 极高频 | ⭐ 高（Agent 场景独有语义空白） |
